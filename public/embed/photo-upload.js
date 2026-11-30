@@ -70,7 +70,14 @@
       "#" + targetId + " .u-field input{width:100%;box-sizing:border-box;border:1px solid #cfd6e0;border-radius:8px;padding:10px 14px;font-size:14px;font-family:inherit;color:#1E1E1E;background:#fff;}" +
       "#" + targetId + " .u-field input::placeholder{color:#9CA3AF;}" +
       "#" + targetId + " .u-field input.err{border-color:#fca5a5;}" +
-      "#" + targetId + " .u-field .u-ferr{margin-top:4px;font-size:12px;color:#dc2626;}";
+      "#" + targetId + " .u-field .u-ferr{margin-top:4px;font-size:12px;color:#dc2626;}" +
+      "#" + targetId + " .u-intro{margin-bottom:20px;border:1px solid #cfd6e0;border-radius:14px;background:#fff;padding:20px;}" +
+      "#" + targetId + " .u-intro-title{font-size:16px;font-weight:700;color:#1E1E1E;}" +
+      "#" + targetId + " .u-intro ul{margin:8px 0 16px;padding-left:20px;font-size:14px;line-height:1.6;color:#1E1E1E;}" +
+      "#" + targetId + " .u-examples{display:grid;grid-template-columns:1fr 1fr;gap:12px;}" +
+      "#" + targetId + " .u-examples figure{margin:0;}" +
+      "#" + targetId + " .u-examples img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:8px;border:1px solid #e3e8ef;display:block;}" +
+      "#" + targetId + " .u-examples figcaption{margin-top:6px;font-size:12px;color:#6B6B6B;text-align:center;}";
     document.head.appendChild(style);
   }
 
@@ -117,13 +124,25 @@
       "</button></div>";
 
     root.innerHTML =
-      '<div><div class="u-step">Step ' + step + " of " + TOTAL_STEPS + "</div>" +
+      '<div>' + (step === 1 ? introHtml() : "") + '<div class="u-step">Step ' + step + " of " + TOTAL_STEPS + "</div>" +
       body +
       (errorMessage ? '<div class="u-error">' + escapeHtml(errorMessage) + "</div>" : "") +
       actions +
       "</div>";
 
     wireEvents();
+  }
+
+  // ponytail: placeholder SVGs, swap for real install photos from the client (same paths in PhotoUploadForm.tsx)
+  function introHtml() {
+    return (
+      '<div class="u-intro"><div class="u-intro-title">Before you start, you’ll need:</div>' +
+      '<ul><li>A photo of your water meter and the area around it</li><li>A photo of the full front of your house</li></ul>' +
+      '<div class="u-step">Example installations</div><div class="u-examples">' +
+      '<figure><img src="' + apiBase + '/examples/install-meter.svg" alt="Example installation at the water meter"><figcaption>At the water meter</figcaption></figure>' +
+      '<figure><img src="' + apiBase + '/examples/install-frontage.svg" alt="Example installation on the property frontage"><figcaption>On the property frontage</figcaption></figure>' +
+      '</div></div>'
+    );
   }
 
   function photoStepHtml(title, images) {
@@ -159,7 +178,7 @@
   function ageLocationStepHtml() {
     return (
       '<div class="u-contact">' +
-      textField("age", "Age", "number", "35", ageLocation, ageLocationErrors) +
+      textField("age", "How old is the property? (years)", "number", "e.g. 15", ageLocation, ageLocationErrors) +
       textField("location", "Location", "text", "Suburb or postcode", ageLocation, ageLocationErrors) +
       "</div>"
     );

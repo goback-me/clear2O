@@ -30,7 +30,7 @@ function validateContactField(key: "name" | "email" | "phone", value: string): s
 function validateAgeLocationField(key: "age" | "location", value: string): string | undefined {
   if (key === "age") {
     const age = Number(value.trim());
-    if (!value.trim() || !Number.isInteger(age) || age < 1 || age > 120) return "Please enter a valid age";
+    if (!value.trim() || !Number.isInteger(age) || age < 0 || age > 200) return "Please enter the property's age in years";
     return undefined;
   }
   return value.trim().length < 2 ? "Please enter your location" : undefined;
@@ -204,6 +204,8 @@ export default function PhotoUploadForm() {
 
   return (
     <div className="upload-widget-font space-y-5">
+      {step === 1 && <BeforeYouStart />}
+
       <p className="text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">
         Step {step} of {totalSteps}
       </p>
@@ -235,7 +237,7 @@ export default function PhotoUploadForm() {
       {step === 3 && (
         <div className="space-y-3">
           <ContactField
-            label="Age"
+            label="How old is the property? (years)"
             value={ageLocation.age}
             error={ageLocationErrors.age}
             onChange={(v) => {
@@ -248,7 +250,7 @@ export default function PhotoUploadForm() {
             onBlur={() =>
               setAgeLocationErrors((prev) => ({ ...prev, age: validateAgeLocationField("age", ageLocation.age) }))
             }
-            placeholder="35"
+            placeholder="e.g. 15"
             type="number"
           />
           <ContactField
@@ -351,6 +353,34 @@ export default function PhotoUploadForm() {
               : "Upload & Continue"
             : nextLabel}
         </button>
+      </div>
+    </div>
+  );
+}
+
+// ponytail: placeholder SVGs, swap for real install photos from the client (same paths in public/embed/*.js)
+const EXAMPLE_INSTALLS = [
+  { src: "/examples/install-meter.svg", caption: "At the water meter" },
+  { src: "/examples/install-frontage.svg", caption: "On the property frontage" },
+];
+
+function BeforeYouStart() {
+  return (
+    <div className="rounded-[14px] border border-[#cfd6e0] bg-white p-5">
+      <p className="text-base font-bold text-[#1E1E1E]">Before you start, you&apos;ll need:</p>
+      <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-[#1E1E1E]">
+        <li>A photo of your water meter and the area around it</li>
+        <li>A photo of the full front of your house</li>
+      </ul>
+      <p className="mt-4 text-xs font-semibold uppercase tracking-wide text-[#6B6B6B]">Example installations</p>
+      <div className="mt-2 grid grid-cols-2 gap-3">
+        {EXAMPLE_INSTALLS.map((ex) => (
+          <figure key={ex.src}>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={ex.src} alt={`Example installation ${ex.caption.toLowerCase()}`} className="aspect-[4/3] w-full rounded-lg border border-[#e3e8ef] object-cover" />
+            <figcaption className="mt-1.5 text-center text-xs text-[#6B6B6B]">{ex.caption}</figcaption>
+          </figure>
+        ))}
       </div>
     </div>
   );
